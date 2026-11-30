@@ -1,6 +1,6 @@
 ﻿using MySql.Data.MySqlClient;
 
-namespace AppWeb.Configs
+namespace DeltaStock.Configs
 {
     public static class DAOHelper
     {

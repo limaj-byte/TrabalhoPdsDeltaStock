@@ -1,5 +1,4 @@
-﻿using AppWeb.Configs;
-using DeltaStock.Configs;
+﻿using DeltaStock.Configs;
 using DeltaStock.Models;
 
 namespace DeltaStock.DAO

@@ -1,0 +1,85 @@
+﻿@page "/Movimentacao/Excluir/{Id:int}"
+@rendermode InteractiveServer
+@using DeltaStock.DAO
+@using DeltaStock.Models
+@inject MovimentacaoDAO dao
+@inject NavigationManager nav
+
+<PageTitle>Excluir Movimentação</PageTitle>
+
+<div class="movimentacao-page">
+    <div class="movimentacao-header">
+        <div>
+            <h1>Excluir Movimentação</h1>
+            <p>Confira o registro antes de confirmar a exclusão.</p>
+        </div>
+        <a href="/Movimentacao" class="btn-voltar">← Voltar para Listagem</a>
+    </div>
+
+    @if (!movimentacaoEncontrada)
+    {
+        <div class="movimentacao-feedback" role="alert">
+            Movimentação não encontrada. <a href="/Movimentacao">Voltar para a lista</a>
+        </div>
+    }
+    else
+    {
+        <div class="form-card">
+            <div class="movimentacao-delete-warning" role="alert">
+                Tem certeza de que deseja excluir esta movimentação? Esta ação não pode ser desfeita.
+            </div>
+            @if (mensagemErro is not null)
+            {
+                <div class="movimentacao-feedback movimentacao-error" role="alert">@mensagemErro</div>
+            }
+
+            <dl class="movimentacao-delete-details">
+                <dt>ID</dt><dd>@movimentacao.Id</dd>
+                <dt>Data/Hora</dt><dd>@movimentacao.Data.ToString("dd/MM/yyyy HH:mm")</dd>
+                <dt>Tipo</dt><dd>@movimentacao.Tipo</dd>
+                <dt>Quantidade</dt><dd>@movimentacao.Quantidade</dd>
+                <dt>Saldo anterior</dt><dd>@movimentacao.SaldoAnterior</dd>
+                <dt>Saldo final</dt><dd>@movimentacao.SaldoFinal</dd>
+                <dt>Origem</dt><dd>@movimentacao.Origem</dd>
+                <dt>Documento</dt><dd>@(string.IsNullOrWhiteSpace(movimentacao.Id_documento) ? "-" : movimentacao.Id_documento)</dd>
+                <dt>Motivo</dt><dd>@(string.IsNullOrWhiteSpace(movimentacao.Motivo) ? "-" : movimentacao.Motivo)</dd>
+            </dl>
+            <div class="form-actions">
+                <a href="/Movimentacao" class="btn-cancelar">Cancelar</a>
+                <button type="button" class="movimentacao-confirm-delete" @onclick="ConfirmarExclusao">Excluir movimentação</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private Movimentacao movimentacao = new();
+    private bool movimentacaoEncontrada;
+    private string? mensagemErro;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var carregada = dao.ObterPorId(Id);
+        movimentacaoEncontrada = carregada is not null;
+        if (carregada is not null)
+        {
+            movimentacao = carregada;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        try
+        {
+            dao.Excluir(Id);
+            nav.NavigateTo("/Movimentacao");
+        }
+        catch (Exception ex)
+        {
+            mensagemErro = $"Não foi possível excluir a movimentação. ({ex.Message})";
+        }
+    }
+}
